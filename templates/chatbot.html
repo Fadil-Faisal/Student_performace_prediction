@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Counseling Assistant</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        .chat-container {
+            max-height: none;
+            height: calc(100% - 120px); /* Adjust based on header and input height */
+            overflow-y: auto;
+            padding: 20px;
+        }
+        .chat-bubble-user {
+            background-color: #DCF8C6;
+            border-radius: 1rem 1rem 0 1rem;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        .chat-bubble-bot {
+            background-color: #F1F0F0;
+            border-radius: 1rem 1rem 1rem 0;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        .popup-container {
+            width: 100%;
+            height: 100%;
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+        }
+        .popup-header {
+            padding: 15px 20px;
+        }
+        .chat-bubble-user, .chat-bubble-bot {
+            max-width: 85%;
+            font-size: 16px;
+            line-height: 1.5;
+        }
+        .input-container {
+            padding: 20px;
+            border-top: 1px solid #e5e7eb;
+        }
+        #user-message {
+            padding: 12px 15px;
+            font-size: 16px;
+        }
+        button[type="submit"] {
+            padding: 12px 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="popup-container bg-white">
+        <div class="popup-header bg-blue-600 text-white flex justify-between items-center">
+            <div class="flex items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+                </svg>
+                <h3 class="font-medium text-xl">Study Advisor AI</h3>
+            </div>
+            <!-- Remove minimize button since it's now an overlay -->
+        </div>
+        
+        <div class="chat-container bg-gray-50">
+            <div class="chat-bubble-bot">
+                Hi there! I'm your Study Advisor AI assistant. How can I help you today with your studies?
+            </div>
+        </div>
+        
+        <div class="input-container">
+            <form id="chat-form" class="flex">
+                <input type="text" id="user-message" placeholder="Type your message..." class="flex-1 px-3 py-2 border rounded-l-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <button type="submit" class="bg-blue-600 text-white px-4 rounded-r-lg hover:bg-blue-700 focus:outline-none">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor">
+                        <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" />
+                    </svg>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Remove minimize functionality from the script
+        document.addEventListener('DOMContentLoaded', function() {
+            const chatForm = document.getElementById('chat-form');
+            const userMessage = document.getElementById('user-message');
+            const chatMessages = document.querySelector('.chat-container');
+            
+            chatForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const message = userMessage.value.trim();
+                if (!message) return;
+                
+                addMessageToChat(message, 'user');
+                userMessage.value = '';
+                
+                const typingIndicator = document.createElement('div');
+                typingIndicator.className = 'chat-bubble-bot';
+                typingIndicator.innerHTML = 'Typing<span class="typing-dots">...</span>';
+                typingIndicator.id = 'typing-indicator';
+                chatMessages.appendChild(typingIndicator);
+                scrollToBottom();
+                
+                const studentData = getStoredStudentData();
+                
+                fetch('/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        message: message,
+                        student_data: studentData
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('typing-indicator').remove();
+                    if (data.error) {
+                        addMessageToChat('Sorry, there was an error processing your request. Please try again.', 'bot');
+                    } else {
+                        addMessageToChat(data.response, 'bot');
+                    }
+                })
+                .catch(error => {
+                    document.getElementById('typing-indicator').remove();
+                    addMessageToChat('Sorry, there was an error connecting to the server. Please try again.', 'bot');
+                });
+            });
+            
+            function addMessageToChat(message, sender) {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = sender === 'user' ? 'chat-bubble-user ml-auto' : 'chat-bubble-bot';
+                messageDiv.textContent = message;
+                chatMessages.appendChild(messageDiv);
+                scrollToBottom();
+            }
+            
+            function scrollToBottom() {
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+            
+            function getStoredStudentData() {
+                const storedData = localStorage.getItem('studentData');
+                return storedData ? JSON.parse(storedData) : null;
+            }
+            
+            window.addEventListener('message', function(event) {
+                if (event.data.type === 'studentData') {
+                    localStorage.setItem('studentData', JSON.stringify(event.data.data));
+                    const grade = event.data.data.prediction || 'Unknown';
+                    addMessageToChat(`I've received your updated information. Your current grade is ${grade}. Is there anything specific you'd like help with?`, 'bot');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

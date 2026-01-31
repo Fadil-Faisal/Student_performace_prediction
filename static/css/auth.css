@@ -1,0 +1,206 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+:root {
+    --primary-color: #4a6bdf;
+    --secondary-color: #6c757d;
+    --success-color: #28a745;
+    --danger-color: #dc3545;
+    --dark-color: #343a40;
+    --light-color: #f8f9fa;
+    --transition-speed: 0.3s;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+body {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.container {
+    width: 100%;
+    max-width: 500px;
+    margin: 0 auto;
+    position: relative;
+}
+
+.form-container {
+    background-color: white;
+    border-radius: 10px;
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+    padding: 40px;
+    width: 100%;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all var(--transition-speed) ease;
+}
+
+.form-container.active {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+h1 {
+    color: var(--primary-color);
+    text-align: center;
+    margin-bottom: 10px;
+    font-size: 28px;
+}
+
+h2 {
+    text-align: center;
+    color: var(--dark-color);
+    margin-bottom: 5px;
+    font-size: 24px;
+}
+
+.form-subtitle {
+    text-align: center;
+    color: var(--secondary-color);
+    margin-bottom: 30px;
+    font-size: 16px;
+}
+
+.input-group {
+    position: relative;
+    margin-bottom: 25px;
+    display: flex;
+    align-items: center;
+    border-bottom: 2px solid #e0e0e0;
+    transition: all var(--transition-speed) ease;
+}
+
+.input-group:focus-within {
+    border-bottom-color: var(--primary-color);
+}
+
+.input-icon {
+    color: var(--secondary-color);
+    width: 40px;
+    display: flex;
+    justify-content: center;
+    transition: all var(--transition-speed) ease;
+}
+
+.input-group:focus-within .input-icon {
+    color: var(--primary-color);
+}
+
+.input-group input {
+    flex: 1;
+    padding: 10px 0;
+    border: none;
+    outline: none;
+    font-size: 16px;
+    color: var(--dark-color);
+    background: transparent;
+}
+
+.btn {
+    width: 100%;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 30px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 500;
+    transition: all var(--transition-speed) ease;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+}
+
+.btn-primary {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+.btn-primary:hover {
+    background-color: #3a59c7;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(74, 107, 223, 0.4);
+}
+
+.btn:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+.form-footer {
+    margin-top: 30px;
+    text-align: center;
+    color: var(--secondary-color);
+}
+
+.link {
+    color: var(--primary-color);
+    text-decoration: none;
+    font-weight: 500;
+    transition: all var(--transition-speed) ease;
+}
+
+.link:hover {
+    text-decoration: underline;
+}
+
+.alert-box {
+    padding: 12px 15px;
+    border-radius: 5px;
+    margin-bottom: 20px;
+    font-size: 14px;
+    transition: all var(--transition-speed) ease;
+}
+
+.alert-box.error {
+    background-color: rgba(220, 53, 69, 0.1);
+    color: var(--danger-color);
+    border-left: 4px solid var(--danger-color);
+}
+
+.alert-box.success {
+    background-color: rgba(40, 167, 69, 0.1);
+    color: var(--success-color);
+    border-left: 4px solid var(--success-color);
+}
+
+/* Animation for form elements */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.form-container h1,
+.form-container h2,
+.form-container p,
+.form-container .input-group,
+.form-container .btn,
+.form-container .form-footer {
+    animation: fadeInUp var(--transition-speed) ease forwards;
+    opacity: 0;
+}
+
+.form-container h1 { animation-delay: 0.1s; }
+.form-container h2 { animation-delay: 0.2s; }
+.form-container p.form-subtitle { animation-delay: 0.3s; }
+.form-container .input-group:nth-child(1) { animation-delay: 0.4s; }
+.form-container .input-group:nth-child(2) { animation-delay: 0.5s; }
+.form-container .input-group:nth-child(3) { animation-delay: 0.6s; }
+.form-container .input-group:nth-child(4) { animation-delay: 0.7s; }
+.form-container .btn { animation-delay: 0.8s; }
+.form-container .form-footer { animation-delay: 0.9s; }

@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Performance Prediction System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        #chatbot-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6); /* Slightly darker overlay */
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        #chatbot-container {
+            width: 70%; /* Wider container */
+            max-width: 900px; /* Maximum width */
+            height: 80%; /* Taller container */
+            max-height: 700px;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 0 25px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        #chatbot-iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            border-radius: 15px;
+        }
+        
+        #chat-button {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background-color: #4B5563;
+            color: white;
+            border: none;
+            cursor: pointer;
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease;
+        }
+        
+        #chat-button:hover {
+            transform: scale(1.1);
+        }
+        
+        #close-chatbot-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #e53e3e;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease;
+        }
+        
+        #close-chatbot-btn:hover {
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="theme-toggle">
+                <label class="switch">
+                    <input type="checkbox" id="theme-toggle-checkbox">
+                    <span class="slider round">
+                        <span class="emoji light-icon">☀️</span>
+                        <span class="emoji dark-icon">🌙</span>
+                    </span>
+                </label>
+            </div>
+            <h1>Student Performance Prediction System</h1>
+            <p>Enter student information to predict academic performance and identify areas for improvement</p>
+        </header>
+        
+        <div class="main-content">
+            <div class="form-container">
+                <h2>Student Information</h2>
+                <form id="prediction-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="student-id">Student ID</label>
+                            <input type="text" id="student-id" name="student_id" placeholder="e.g., S12345" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="age">Age</label>
+                            <input type="number" id="age" name="age" min="15" max="60" placeholder="e.g., 20" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="gender">Gender</label>
+                            <select id="gender" name="gender" required>
+                                <option value="" disabled selected>Select Gender</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="learning-style">Preferred Learning Style</label>
+                            <select id="learning-style" name="learning_style" required>
+                                <option value="" disabled selected>Select Learning Style</option>
+                                <option value="Visual">Visual</option>
+                                <option value="Auditory">Auditory</option>
+                                <option value="Reading/Writing">Reading/Writing</option>
+                                <option value="Kinesthetic">Kinesthetic</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="study-hours">Study Hours per Week</label>
+                            <input type="number" id="study-hours" name="study_hours" min="0" max="80" step="0.5" placeholder="e.g., 15" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="online-courses">Online Courses Completed</label>
+                            <input type="number" id="online-courses" name="online_courses" min="0" max="50" placeholder="e.g., 3" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="participation">Participation in Discussions</label>
+                            <select id="participation" name="participation" required>
+                                <option value="" disabled selected>Select Option</option>
+                                <option value="Yes">Yes</option>
+                                <option value="No">No</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="assignment-rate">Assignment Completion Rate (%)</label>
+                            <input type="number" id="assignment-rate" name="assignment_rate" min="0" max="100" step="0.1" placeholder="e.g., 85.5" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="exam-score">Exam Score (%)</label>
+                            <input type="number" id="exam-score" name="exam_score" min="0" max="100" step="0.1" placeholder="e.g., 78.5" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="attendance-rate">Attendance Rate (%)</label>
+                            <input type="number" id="attendance-rate" name="attendance_rate" min="0" max="100" step="0.1" placeholder="e.g., 92.0" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="educational-tech">Use of Educational Technology</label>
+                            <select id="educational-tech" name="educational_tech" required>
+                                <option value="" disabled selected>Select Option</option>
+                                <option value="Yes">Yes</option>
+                                <option value="No">No</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="stress-level">Self-Reported Stress Level</label>
+                            <select id="stress-level" name="stress_level" required>
+                                <option value="" disabled selected>Select Stress Level</option>
+                                <option value="Low">Low</option>
+                                <option value="Medium">Medium</option>
+                                <option value="High">High</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="social-media-hours">Time Spent on Social Media (hours/week)</label>
+                            <input type="number" id="social-media-hours" name="social_media_hours" min="0" max="100" step="0.5" placeholder="e.g., 14" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="sleep-hours">Sleep Hours per Night</label>
+                            <input type="number" id="sleep-hours" name="sleep_hours" min="0" max="12" step="0.5" placeholder="e.g., 7.5" required>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="submit-btn">Predict Performance</button>
+                        <button type="reset" class="reset-btn">Reset Form</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="results-container" id="results-section">
+                <h2>Prediction Results</h2>
+                <div class="hidden" id="loading">
+                    <div class="loader"></div>
+                    <p>Analyzing student data...</p>
+                </div>
+                <div class="hidden" id="results">
+                    <div class="result-card">
+                        <div class="grade-circle">
+                            <span id="predicted-grade">-</span>
+                        </div>
+                        <h3>Predicted Grade</h3>
+                    </div>
+                    
+                    <div class="recommendation-box">
+                        <h3>Recommendation</h3>
+                        <p id="recommendation-text">Submit the form to see recommendations.</p>
+                    </div>
+                    
+                    <div class="factors-box">
+                        <h3>Areas for Improvement</h3>
+                        <ul id="factors-list">
+                            <li class="placeholder-text">Submit the form to see areas for improvement.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="hidden" id="error-message">
+                    <p>An error occurred during prediction. Please try again.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chatbot elements -->
+    <button id="chat-button">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            <circle cx="9" cy="10" r="1"></circle>
+            <circle cx="15" cy="10" r="1"></circle>
+        </svg>
+    </button>
+    
+    <div id="chatbot-overlay">
+        <div id="chatbot-container">
+            <button id="close-chatbot-btn">✕</button>
+            <iframe id="chatbot-iframe" src="/chatbot_popup"></iframe>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="{{ url_for('static', filename='js/scripts.js') }}"></script>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const chatButton = document.getElementById('chat-button');
+            const chatbotOverlay = document.getElementById('chatbot-overlay');
+            const closeChatbotBtn = document.getElementById('close-chatbot-btn');
+            const chatbotIframe = document.getElementById('chatbot-iframe');
+            
+            // Open chatbot when button is clicked
+            chatButton.addEventListener('click', function() {
+                chatbotOverlay.style.display = 'flex';
+            });
+            
+            // Close chatbot when close button is clicked
+            closeChatbotBtn.addEventListener('click', function() {
+                chatbotOverlay.style.display = 'none';
+            });
+            
+            // Function to notify chatbot of prediction results
+            function notifyChatbotOfPrediction(predictionData) {
+                chatbotIframe.contentWindow.postMessage({
+                    type: 'studentData',
+                    data: predictionData
+                }, '*');
+                
+                // Automatically open the chatbot when prediction is made
+                chatbotOverlay.style.display = 'flex';
+            }
+            
+            // Listen for prediction complete event
+            document.addEventListener('predictionComplete', function(e) {
+                notifyChatbotOfPrediction(e.detail);
+            });
+            
+            // Extend the prediction form submission to notify chatbot
+            const predictionForm = document.getElementById('prediction-form');
+            predictionForm.addEventListener('submit', function(event) {
+                // Get form data
+                const formData = new FormData(predictionForm);
+                
+                fetch('/predict', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    // Create and dispatch the predictionComplete event
+                    const event = new CustomEvent('predictionComplete', { 
+                        detail: data 
+                    });
+                    document.dispatchEvent(event);
+                })
+                .catch(error => {
+                    console.error('Error notifying chatbot:', error);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
